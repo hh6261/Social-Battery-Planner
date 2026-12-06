@@ -267,7 +267,11 @@
       "question": "Odvojiti {{minutes}} minuta za sebe?",
       "add": "Dodaj",
       "hint": "Dodaje vrijeme za odmor ovom danu",
-      "eventTitle": "Vrijeme za odmor"
+      "eventTitle": "Vrijeme za odmor",
+      "questionAt": "Odvojiti {{minutes}} minuta za sebe u {{time}}?",
+      "added": "Dodano {{minutes}} minuta za sebe u {{time}}.",
+      "undo": "Poništi",
+      "undoHint": "Ponovno uklanja vrijeme za sebe"
     },
     "duration": {
       "minutes": "{{minutes}} min",

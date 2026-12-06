@@ -16,7 +16,12 @@ export const RECHARGE_MINUTES = 30;
 export const RECHARGE_TYPE_KEY = 'walk';
 
 export function endOf(e: PlannedEvent): Date {
-  return e.endsAtUtc ? new Date(e.endsAtUtc) : new Date(e.startsAtUtc);
+  const start = new Date(e.startsAtUtc);
+  if (!e.endsAtUtc) return start;
+  // An end before the start (seen in the sample data) would put quiet time on the day before,
+  // so such an event is treated as lasting one hour.
+  const end = new Date(e.endsAtUtc);
+  return end.getTime() < start.getTime() ? new Date(start.getTime() + 60 * 60_000) : end;
 }
 
 export function durationMinutes(e: PlannedEvent): number | null {

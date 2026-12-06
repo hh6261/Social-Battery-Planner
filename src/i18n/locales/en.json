@@ -264,7 +264,11 @@
       "question": "Take {{minutes}} minutes alone?",
       "add": "Add",
       "hint": "Adds quiet time to this day",
-      "eventTitle": "Quiet time"
+      "eventTitle": "Quiet time",
+      "questionAt": "Take {{minutes}} minutes alone at {{time}}?",
+      "added": "{{minutes}} minutes alone added at {{time}}.",
+      "undo": "Undo",
+      "undoHint": "Removes the quiet time again"
     },
     "duration": {
       "minutes": "{{minutes}} min",

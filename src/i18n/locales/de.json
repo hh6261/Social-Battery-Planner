@@ -264,7 +264,11 @@
       "question": "{{minutes}} Minuten Zeit für dich allein?",
       "add": "Hinzufügen",
       "hint": "Fügt diesem Tag eine ruhige Pause hinzu",
-      "eventTitle": "Ruhige Zeit"
+      "eventTitle": "Ruhige Zeit",
+      "questionAt": "{{minutes}} Minuten Zeit für dich allein um {{time}}?",
+      "added": "{{minutes}} Minuten für dich um {{time}} hinzugefügt.",
+      "undo": "Rückgängig",
+      "undoHint": "Entfernt die Zeit für dich wieder"
     },
     "duration": {
       "minutes": "{{minutes}} Min.",
