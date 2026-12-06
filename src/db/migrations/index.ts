@@ -7,6 +7,7 @@ import { migration006 } from './006_account_preferences_settings';
 import { migration007 } from './007_checkin_details';
 import { migration008 } from './008_checkin_weather';
 import { migration009 } from './009_colorblind_theme';
+import { migration010 } from './010_custom_moods';
 
 export type Migration = { version: number; sql: string };
 
@@ -21,4 +22,5 @@ export const migrations: Migration[] = [
   migration007,
   migration008,
   migration009,
+  migration010,
 ];

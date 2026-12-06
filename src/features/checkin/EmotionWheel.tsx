@@ -38,7 +38,9 @@ export default function EmotionWheel({ items, selected, onToggle }: Props) {
   const labelRadius = radius * 0.66;
   // Follow the user's text size setting, capped so labels still fit inside their slice.
   const fontScale = Math.min(PixelRatio.getFontScale(), 1.3);
-  const fontSize = 13 * (size / MAX_SIZE) * fontScale;
+  // Users can now show up to 12 emotions, so labels shrink a little when slices get narrow.
+  const crowding = Math.min(1, 9 / items.length);
+  const fontSize = 13 * (size / MAX_SIZE) * fontScale * crowding;
 
   const step = 360 / items.length;
 

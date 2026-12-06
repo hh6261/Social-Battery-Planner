@@ -16,6 +16,7 @@ import { useCheckInDraft } from '@/features/checkin/CheckInDraft';
 import { LOW_BATTERY_MAX } from '@/features/checkin/constants';
 import { useCheckInNav } from '@/features/checkin/navigation';
 import { useCheckInWeather } from '@/features/checkin/useCheckInWeather';
+import { moodLabel } from '@/features/checkin/moodLabel';
 import { weatherCodeToCondition } from '@/services/weatherCodes';
 import { formatList, formatNumber } from '@/i18n/format';
 import { makeStyles, useTheme } from '@/theme/ThemeProvider';
@@ -119,7 +120,7 @@ export default function ConfirmStep() {
 
   const level = draft.batteryLevel;
   const moodText = draft.moods.length
-    ? formatList(draft.moods.map((key) => t(`checkin.mood.options.${key}`, { defaultValue: key })))
+    ? formatList(draft.moods.map((key) => moodLabel(t, key)))
     : t('checkin.confirm.none');
   const activityText = draft.activity.trim() || t('checkin.confirm.none');
   const noteText =
