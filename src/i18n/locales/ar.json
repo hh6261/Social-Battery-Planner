@@ -281,6 +281,7 @@
     "title": "تسجيل الحالة",
     "progress": "الخطوة {{current}} من {{total}}",
     "next": "التالي",
+    "done": "تم",
     "skip": "تخطي",
     "retry": "حاول مرة أخرى",
     "battery": {

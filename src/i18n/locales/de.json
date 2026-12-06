@@ -9,6 +9,7 @@
     "title": "Check-in",
     "progress": "Schritt {{current}} von {{total}}",
     "next": "Weiter",
+    "done": "Fertig",
     "skip": "Überspringen",
     "retry": "Erneut versuchen",
     "battery": {

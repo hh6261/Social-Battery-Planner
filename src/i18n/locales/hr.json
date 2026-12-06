@@ -9,6 +9,7 @@
     "title": "Provjera stanja",
     "progress": "Korak {{current}} od {{total}}",
     "next": "Dalje",
+    "done": "Gotovo",
     "skip": "Preskoči",
     "retry": "Pokušaj ponovno",
     "battery": {

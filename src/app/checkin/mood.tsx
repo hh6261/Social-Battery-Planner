@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Platform, View } from 'react-native';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/AppText';
@@ -9,6 +8,7 @@ import { listMoods } from '@/db/checkIns';
 import { useCheckInDraft } from '@/features/checkin/CheckInDraft';
 import EmotionList from '@/features/checkin/EmotionList';
 import EmotionWheel, { type EmotionItem } from '@/features/checkin/EmotionWheel';
+import { useStepNext } from '@/features/checkin/navigation';
 import StepScreen from '@/features/checkin/StepScreen';
 import { useScreenReaderEnabled } from '@/features/checkin/useScreenReaderEnabled';
 import { WHEEL_MOOD_ORDER } from '@/features/checkin/wheelMoods';
@@ -31,6 +31,7 @@ export default function MoodStep() {
   const theme = useTheme();
   const styles = useStyles();
   const { draft, update } = useCheckInDraft();
+  const { fromConfirm, goNext } = useStepNext('/checkin/activity');
   const screenReader = useScreenReaderEnabled();
   const [state, setState] = useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0); // goes up by 1 each time the user taps "Try again"
@@ -87,10 +88,10 @@ export default function MoodStep() {
     announceOnIOS(t('checkin.mood.selectedCount', { count: moods.length }));
   };
 
-  const next = () => router.push('/checkin/activity');
+  const next = goNext;
   const skip = () => {
     update({ moods: [] });
-    router.push('/checkin/activity');
+    goNext();
   };
 
   return (
@@ -101,6 +102,7 @@ export default function MoodStep() {
       onNext={next}
       nextDisabled={count === 0}
       onSkip={skip}
+      nextLabel={fromConfirm ? t('checkin.done') : undefined}
     >
       {state.status === 'loading' && (
         <View style={styles.row} accessible>

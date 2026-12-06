@@ -17,10 +17,12 @@ type Props = {
   nextDisabled?: boolean;
   /** If given, a Skip button appears next to Next. */
   onSkip?: () => void;
+  /** Replaces "Next", e.g. "Done" when the step was opened from the confirmation screen. */
+  nextLabel?: string;
 };
 
 /** Shared frame of the six check-in steps: back link, progress, title, content, Skip / Next. */
-export default function StepScreen({ step, title, hint, children, onNext, nextDisabled, onSkip }: Props) {
+export default function StepScreen({ step, title, hint, children, onNext, nextDisabled, onSkip, nextLabel }: Props) {
   const { t } = useTranslation();
   const styles = useStyles();
 
@@ -29,7 +31,7 @@ export default function StepScreen({ step, title, hint, children, onNext, nextDi
       {onSkip ? (
         <Button variant="outline" label={t('checkin.skip')} onPress={onSkip} style={styles.action} />
       ) : null}
-      <Button label={t('checkin.next')} onPress={onNext} disabled={nextDisabled} style={styles.action} />
+      <Button label={nextLabel ?? t('checkin.next')} onPress={onNext} disabled={nextDisabled} style={styles.action} />
     </View>
   );
 
