@@ -1,9 +1,10 @@
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   I18nManager,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -28,13 +29,55 @@ interface ScreenProps {
    */
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
+  /**
+   * Scroll to the bottom when the keyboard opens. For screens whose text field is the last thing
+   * on the page (check-in activity and note steps), so the field is never hidden by the keyboard.
+   */
+  scrollToEndOnKeyboard?: boolean;
+}
+
+/**
+ * Height of the on-screen keyboard (0 when it is closed).
+ * Android draws the app edge to edge, so the window no longer shrinks when the keyboard opens
+ * and KeyboardAvoidingView without a behavior did nothing: the keyboard covered the text field
+ * (heuristic evaluation H-03, severity 4). Measuring the keyboard lets the screen make room itself.
+ */
+function useKeyboardHeight() {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (e) => setHeight(e.endCoordinates.height));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return height;
 }
 
 /** Standard screen: themed background, safe areas, keyboard avoidance, scroll. */
-export function Screen({ children, scroll = true, footer, edges = ['top', 'bottom'], contentStyle }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = true,
+  footer,
+  edges = ['top', 'bottom'],
+  contentStyle,
+  scrollToEndOnKeyboard = false,
+}: ScreenProps) {
   const styles = useStyles();
+  const scrollRef = useRef<ScrollView>(null);
+  const keyboardHeight = useKeyboardHeight();
+
+  useEffect(() => {
+    if (!scrollToEndOnKeyboard || keyboardHeight === 0) return;
+    // Wait one frame so the padding below is applied before scrolling.
+    const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+    return () => clearTimeout(id);
+  }, [keyboardHeight, scrollToEndOnKeyboard]);
+
   const body = scroll ? (
     <ScrollView
+      ref={scrollRef}
       contentContainerStyle={[styles.content, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
@@ -47,8 +90,9 @@ export function Screen({ children, scroll = true, footer, edges = ['top', 'botto
 
   return (
     <SafeAreaView edges={edges} style={styles.root}>
+      {/* iOS: KeyboardAvoidingView adds the padding. Android: we add the keyboard height ourselves. */}
       <KeyboardAvoidingView
-        style={styles.flex}
+        style={[styles.flex, Platform.OS === 'android' && { paddingBottom: keyboardHeight }]}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         {body}
