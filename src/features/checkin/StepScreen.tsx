@@ -34,7 +34,7 @@ export default function StepScreen({ step, title, hint, children, onNext, nextDi
   );
 
   return (
-    <Screen footer={footer}>
+    <Screen footer={footer} scrollToEndOnKeyboard>
       <BackButton />
       <StepProgress current={step} />
       <AppText variant="title" accessibilityRole="header">
