@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ScreenState } from '@/components/ScreenState';
 import { listCheckInsByDay } from '@/db/checkIns';
 import type { CheckIn } from '@/db/types';
+import { moodLabel } from '@/features/checkin/moodLabel';
 import { addDays, startOfDay } from '@/features/planner/dates';
 import { formatDayHeading, formatList, formatPercent, formatTime } from '@/i18n/format';
 import { type LegacyColors, makeLegacyStyles, minTouchSize, useLegacyColors } from '@/theme/legacy';
@@ -202,7 +203,7 @@ function CheckInRow({ item }: { item: CheckIn }) {
   const bandColor = bandColors(colors);
   const { t } = useTranslation();
   const band = bandOf(item.batteryLevel);
-  const moods = item.moods.map((m) => t(`checkin.mood.options.${m}`, { defaultValue: m }));
+  const moods = item.moods.map((m) => moodLabel(t, m));
 
   return (
     <View style={styles.row}>

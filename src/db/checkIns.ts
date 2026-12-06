@@ -234,9 +234,51 @@ export async function deleteCheckIn(id: number): Promise<boolean> {
   return res.changes > 0;
 }
 
-export async function listMoods(): Promise<{ key: string; label: string }[]> {
+/** Keys of emotions the user added start with this, e.g. "custom:bored". */
+export const CUSTOM_MOOD_PREFIX = 'custom:';
+
+export type MoodOption = {
+  key: string;
+  /** Default (English) label; the user's own text for custom emotions. */
+  label: string;
+  /** Shown on the mood step (wheel and list). */
+  onWheel: boolean;
+  isCustom: boolean;
+};
+
+type MoodRow = { key: string; label: string; on_wheel: number; is_custom: number };
+
+/** Every emotion, in wheel order. The mood step shows the ones with onWheel. */
+export async function listMoods(): Promise<MoodOption[]> {
   const db = await getDb();
-  return db.getAllAsync<{ key: string; label: string }>('SELECT key, label FROM mood ORDER BY id');
+  const rows = await db.getAllAsync<MoodRow>(
+    'SELECT key, label, on_wheel, is_custom FROM mood ORDER BY position, id'
+  );
+  return rows.map((r) => ({ key: r.key, label: r.label, onWheel: r.on_wheel === 1, isCustom: r.is_custom === 1 }));
+}
+
+/** Shows or hides an emotion on the mood step. Old check-ins keep it either way. */
+export async function setMoodOnWheel(key: string, onWheel: boolean): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE mood SET on_wheel = ? WHERE key = ?', [onWheel ? 1 : 0, key]);
+}
+
+/**
+ * Adds the user's own emotion at the end of the wheel.
+ * Returns its key, or null when the text is empty or that emotion already exists.
+ */
+export async function addCustomMood(label: string): Promise<string | null> {
+  // Commas would break the group_concat() in SELECT_CHECK_IN, so they become spaces.
+  const clean = label.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!clean) return null;
+  const key = `${CUSTOM_MOOD_PREFIX}${clean.toLocaleLowerCase()}`;
+  const db = await getDb();
+  const result = await db.runAsync(
+    `INSERT OR IGNORE INTO mood (key, label, on_wheel, position, is_custom)
+     VALUES (?, ?, 1, (SELECT COALESCE(MAX(position), 0) + 1 FROM mood), 1)`,
+    [key, clean]
+  );
+  return result.changes > 0 ? key : null;
 }
 
 /** Check-ins between two moments (start inclusive, end exclusive), oldest first. Used by insights. */

@@ -1,9 +1,9 @@
 import { TextInput } from 'react-native';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { TextField } from '@/components/TextField';
 import { useCheckInDraft } from '@/features/checkin/CheckInDraft';
+import { useStepNext } from '@/features/checkin/navigation';
 import StepScreen from '@/features/checkin/StepScreen';
 import { makeStyles, useTheme } from '@/theme/ThemeProvider';
 
@@ -15,18 +15,25 @@ export default function NotesStep() {
   const theme = useTheme();
   const styles = useStyles();
   const { draft, update } = useCheckInDraft();
+  const { fromConfirm, goNext } = useStepNext('/checkin/confirm');
 
   const next = () => {
     update({ noteTitle: draft.noteTitle.trim(), notes: draft.notes.trim() });
-    router.push('/checkin/confirm');
+    goNext();
   };
   const skip = () => {
     update({ noteTitle: '', notes: '' });
-    router.push('/checkin/confirm');
+    goNext();
   };
 
   return (
-    <StepScreen step={6} title={t('checkin.notes.title')} onNext={next} onSkip={skip}>
+    <StepScreen
+      step={6}
+      title={t('checkin.notes.title')}
+      onNext={next}
+      onSkip={skip}
+      nextLabel={fromConfirm ? t('checkin.done') : undefined}
+    >
       <TextField
         label={t('checkin.notes.titleLabel')}
         placeholder={t('checkin.notes.titlePlaceholder')}

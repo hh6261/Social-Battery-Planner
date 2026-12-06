@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/AppText';
@@ -9,6 +8,7 @@ import { TextField } from '@/components/TextField';
 import { listPreviousActivities } from '@/db/checkIns';
 import { getPreferences } from '@/db/preferences';
 import { useCheckInDraft } from '@/features/checkin/CheckInDraft';
+import { useStepNext } from '@/features/checkin/navigation';
 import StepScreen from '@/features/checkin/StepScreen';
 import { makeStyles } from '@/theme/ThemeProvider';
 
@@ -35,6 +35,7 @@ export default function ActivityStep() {
   const { t } = useTranslation();
   const styles = useStyles();
   const { draft, update } = useCheckInDraft();
+  const { fromConfirm, goNext } = useStepNext('/checkin/attendees');
   const [suggestions, setSuggestions] = useState<Suggestions>({ yours: [], recent: [] });
 
   // Suggestions come from the personalization list (onboarding / profile) and from earlier check-ins.
@@ -63,11 +64,11 @@ export default function ActivityStep() {
 
   const next = () => {
     update({ activity: draft.activity.trim() });
-    router.push('/checkin/attendees');
+    goNext();
   };
   const skip = () => {
     update({ activity: '' });
-    router.push('/checkin/attendees');
+    goNext();
   };
 
   const group = (title: string, labels: string[]) =>
@@ -96,6 +97,7 @@ export default function ActivityStep() {
       hint={t('checkin.activity.hint')}
       onNext={next}
       onSkip={skip}
+      nextLabel={fromConfirm ? t('checkin.done') : undefined}
     >
       {group(t('checkin.activity.yours'), suggestions.yours)}
       {group(t('checkin.activity.recent'), suggestions.recent)}

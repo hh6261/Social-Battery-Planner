@@ -16,6 +16,7 @@ import { useCheckInDraft } from '@/features/checkin/CheckInDraft';
 import { LOW_BATTERY_MAX } from '@/features/checkin/constants';
 import { useCheckInNav } from '@/features/checkin/navigation';
 import { useCheckInWeather } from '@/features/checkin/useCheckInWeather';
+import { moodLabel } from '@/features/checkin/moodLabel';
 import { weatherCodeToCondition } from '@/services/weatherCodes';
 import { formatList, formatNumber } from '@/i18n/format';
 import { makeStyles, useTheme } from '@/theme/ThemeProvider';
@@ -119,7 +120,7 @@ export default function ConfirmStep() {
 
   const level = draft.batteryLevel;
   const moodText = draft.moods.length
-    ? formatList(draft.moods.map((key) => t(`checkin.mood.options.${key}`, { defaultValue: key })))
+    ? formatList(draft.moods.map((key) => moodLabel(t, key)))
     : t('checkin.confirm.none');
   const activityText = draft.activity.trim() || t('checkin.confirm.none');
   const noteText =
@@ -226,7 +227,7 @@ export default function ConfirmStep() {
           value={moodText}
           muted={draft.moods.length === 0}
           hint={hint}
-          onPress={() => router.push('/checkin/mood')}
+          onPress={() => router.push({ pathname: '/checkin/mood', params: { from: 'confirm' } })}
         />
         <View style={styles.divider} />
         <SummaryRow
@@ -234,7 +235,7 @@ export default function ConfirmStep() {
           value={activityText}
           muted={!draft.activity.trim()}
           hint={hint}
-          onPress={() => router.push('/checkin/activity')}
+          onPress={() => router.push({ pathname: '/checkin/activity', params: { from: 'confirm' } })}
         />
         <View style={styles.divider} />
         <SummaryRow
@@ -242,7 +243,7 @@ export default function ConfirmStep() {
           value={noteText}
           muted={!draft.noteTitle.trim() && !draft.notes.trim()}
           hint={hint}
-          onPress={() => router.push('/checkin/notes')}
+          onPress={() => router.push({ pathname: '/checkin/notes', params: { from: 'confirm' } })}
         />
         <View style={styles.divider} />
         <View
