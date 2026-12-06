@@ -314,7 +314,8 @@
       "past": "That time has already passed. Pick a later time.",
       "save": "The event was not saved. Please try again.",
       "load": "The event could not be loaded.",
-      "notFound": "This event no longer exists."
+      "notFound": "This event no longer exists.",
+      "summary": "Not saved yet. {{message}}"
     }
   },
   "insights": {

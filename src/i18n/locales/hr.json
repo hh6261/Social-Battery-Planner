@@ -317,7 +317,8 @@
       "past": "To je vrijeme već prošlo. Odaberi kasnije vrijeme.",
       "save": "Događaj nije spremljen. Pokušaj ponovno.",
       "load": "Događaj se nije mogao učitati.",
-      "notFound": "Ovaj događaj više ne postoji."
+      "notFound": "Ovaj događaj više ne postoji.",
+      "summary": "Još nije spremljeno. {{message}}"
     }
   },
   "insights": {

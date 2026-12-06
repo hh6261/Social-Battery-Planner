@@ -314,7 +314,8 @@
       "past": "Diese Uhrzeit ist schon vorbei. Wähle eine spätere Uhrzeit.",
       "save": "Der Termin wurde nicht gespeichert. Bitte versuche es erneut.",
       "load": "Der Termin konnte nicht geladen werden.",
-      "notFound": "Diesen Termin gibt es nicht mehr."
+      "notFound": "Diesen Termin gibt es nicht mehr.",
+      "summary": "Noch nicht gespeichert. {{message}}"
     }
   },
   "insights": {
