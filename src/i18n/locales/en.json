@@ -286,6 +286,8 @@
     "time": "Time",
     "earlier": "{{minutes}} minutes earlier",
     "later": "{{minutes}} minutes later",
+    "quickTimes": "Quick pick",
+    "setTime": "Set the time to {{time}}",
     "duration": "Duration",
     "shorter": "{{minutes}} minutes shorter",
     "longer": "{{minutes}} minutes longer",

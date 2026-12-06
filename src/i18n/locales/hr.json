@@ -289,6 +289,8 @@
     "time": "Vrijeme",
     "earlier": "{{minutes}} minuta ranije",
     "later": "{{minutes}} minuta kasnije",
+    "quickTimes": "Brzi odabir",
+    "setTime": "Postavi vrijeme na {{time}}",
     "duration": "Trajanje",
     "shorter": "{{minutes}} minuta kraće",
     "longer": "{{minutes}} minuta dulje",

@@ -22,6 +22,8 @@ import { durationMinutes, formatDuration } from './plannerLogic';
 
 const DAYS_AHEAD = 7;
 const TIME_STEP = 15;
+// One-tap times for the most common plans (UX-01: reaching 18:00 took up to 68 taps of 15 minutes).
+const QUICK_TIMES = [9 * 60, 12 * 60, 15 * 60, 18 * 60, 20 * 60];
 const DURATION_STEP = 30;
 const MIN_DURATION = 30;
 const MAX_DURATION = 12 * 60;
@@ -332,6 +334,32 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
           if (error === 'past') setError(null);
         }}
       />
+      <View style={styles.quickTimes}>
+        <Text style={styles.help} nativeID="quickTimesLabel">
+          {t('eventForm.quickTimes')}
+        </Text>
+        <View style={styles.chipRow} accessibilityLabelledBy="quickTimesLabel">
+          {QUICK_TIMES.map((m) => {
+            const selected = minutes === m;
+            const label = formatTime(new Date(startsAt.getFullYear(), startsAt.getMonth(), startsAt.getDate(), 0, m));
+            return (
+              <Pressable
+                key={m}
+                accessibilityRole="button"
+                accessibilityLabel={t('eventForm.setTime', { time: label })}
+                aria-pressed={selected}
+                onPress={() => {
+                  setMinutes(m);
+                  if (error === 'past') setError(null);
+                }}
+                style={[styles.chip, styles.timeChip, selected && styles.chipSelected]}
+              >
+                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
       {error === 'past' && <ErrorText text={t('eventForm.error.past')} />}
 
       <Stepper
@@ -477,6 +505,8 @@ const useStyles = makeLegacyStyles((colors, spacing) => ({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  timeChip: { paddingHorizontal: spacing.sm },
+  quickTimes: { gap: spacing.xs, marginTop: -spacing.md },
   chipSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary, borderWidth: 2 },
   chipText: { fontSize: 15, color: colors.text },
   chipTextSelected: { color: colors.primary, fontWeight: '700' },
