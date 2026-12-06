@@ -4,7 +4,7 @@ import { router, useFocusEffect, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ScreenState } from '@/components/ScreenState';
-import { createEvent, listEventTypes, listEventsInRange } from '@/db/events';
+import { createEvent, deleteEvent, listEventTypes, listEventsInRange } from '@/db/events';
 import type { PlannedEvent } from '@/db/types';
 import { formatDayHeading, formatNumber, formatPercent, formatTime } from '@/i18n/format';
 import { weatherCodeToCondition } from '@/services/weatherCodes';
@@ -17,7 +17,7 @@ import {
 import { makeLegacyStyles, minTouchSize } from '@/theme/legacy';
 
 import { CITIES, DEFAULT_CITY, type City } from './cities';
-import { addDays, startOfDay } from './dates';
+import { addDays, localDayKey, startOfDay } from './dates';
 import {
   durationMinutes,
   formatDuration,
@@ -52,6 +52,8 @@ export default function PlanAheadScreen() {
   const { t } = useTranslation();
   const [eventsState, setEventsState] = useState<EventsState>({ status: 'loading' });
   const [city, setCity] = useState<City>(DEFAULT_CITY);
+  // UX-03: the quiet time just added, so the day can say when it is and offer Undo.
+  const [added, setAdded] = useState<{ id: number; dayKey: string; start: Date } | null>(null);
   const [forecast, setForecast] = useState<{ cityId: string; state: ForecastState } | null>(null);
   const [attempt, setAttempt] = useState(0); // goes up when the user taps "Try again"
 
@@ -116,19 +118,32 @@ export default function PlanAheadScreen() {
       const quiet = types.find((x) => x.key === RECHARGE_TYPE_KEY);
       if (!quiet) return;
       const start = rechargeStart(dayEvents);
-      await createEvent({
+      const created = await createEvent({
         eventTypeId: quiet.id,
         title: t('planner.quickAdd.eventTitle'),
         startsAtUtc: start.toISOString(),
         endsAtUtc: new Date(start.getTime() + RECHARGE_MINUTES * 60_000).toISOString(),
         expectedDrain: 0,
       });
+      setAdded({ id: created.id, dayKey: localDayKey(start), start });
       await loadEvents();
     } catch (e) {
       if (__DEV__) console.warn('[planner] quick add failed', e);
       setEventsState({ status: 'error' });
     } finally {
       addingQuietTime.current = false;
+    }
+  };
+
+  const undoQuietTime = async () => {
+    if (!added) return;
+    try {
+      await deleteEvent(added.id);
+      setAdded(null);
+      await loadEvents();
+    } catch (e) {
+      if (__DEV__) console.warn('[planner] undo failed', e);
+      setEventsState({ status: 'error' });
     }
   };
 
@@ -163,6 +178,8 @@ export default function PlanAheadScreen() {
               forecast={forecastByDay.get(dayKey)}
               onOpen={openEvent}
               onAddQuietTime={() => addQuietTime(dayEvents)}
+              addedAt={added?.dayKey === dayKey ? added.start : null}
+              onUndo={undoQuietTime}
             />
           ))
         )}
@@ -253,11 +270,15 @@ function DaySection({
   forecast,
   onOpen,
   onAddQuietTime,
+  addedAt,
+  onUndo,
 }: {
   events: PlannedEvent[];
   forecast?: DailyForecast;
   onOpen: (id: number) => void;
   onAddQuietTime: () => void;
+  addedAt: Date | null;
+  onUndo: () => void;
 }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -291,10 +312,29 @@ function DaySection({
         </View>
       ))}
 
+      {addedAt && (
+        <View style={styles.quickAdd} accessibilityLiveRegion="polite">
+          <Text style={styles.quickAddText}>
+            {t('planner.quickAdd.added', { minutes: RECHARGE_MINUTES, time: formatTime(addedAt) })}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint={t('planner.quickAdd.undoHint')}
+            onPress={onUndo}
+            style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.secondaryButtonText}>{t('planner.quickAdd.undo')}</Text>
+          </Pressable>
+        </View>
+      )}
+
       {needsRecharge(events) && (
         <View style={styles.quickAdd}>
           <Text style={styles.quickAddText}>
-            {t('planner.quickAdd.question', { minutes: RECHARGE_MINUTES })}
+            {t('planner.quickAdd.questionAt', {
+              minutes: RECHARGE_MINUTES,
+              time: formatTime(rechargeStart(events)),
+            })}
           </Text>
           <Pressable
             accessibilityRole="button"
