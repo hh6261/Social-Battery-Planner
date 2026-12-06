@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -149,6 +149,14 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
   const [drainTouched, setDrainTouched] = useState(existing !== null);
   const [error, setError] = useState<FieldError>(null);
   const [saving, setSaving] = useState(false);
+  // UX-02: the field with the error can be scrolled out of view, so Save scrolls back to it
+  // and repeats the message next to the button.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const fieldY = useRef<Record<'type' | 'title' | 'past', number>>({ type: 0, title: 0, past: 0 });
+  const showError = (field: 'type' | 'title' | 'past') => {
+    setError(field);
+    scrollRef.current?.scrollTo({ y: Math.max(0, fieldY.current[field] - 16), animated: true });
+  };
 
   // Days to pick from: the next 7, plus the event's own day if it lies outside them.
   const dayOffsets = useMemo(() => {
@@ -177,9 +185,9 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
   };
 
   const save = async () => {
-    if (typeId === null) return setError('type');
-    if (name.trim() === '') return setError('title');
-    if (!existing && startsAt.getTime() < Date.now()) return setError('past');
+    if (typeId === null) return showError('type');
+    if (name.trim() === '') return showError('title');
+    if (!existing && startsAt.getTime() < Date.now()) return showError('past');
     setError(null);
     setSaving(true);
     const input = {
@@ -224,12 +232,13 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
 
   return (
     <ScrollView
+      ref={scrollRef}
       style={styles.screen}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
       {/* Type */}
-      <View style={styles.field}>
+      <View style={styles.field} onLayout={(e) => (fieldY.current.type = e.nativeEvent.layout.y)}>
         <Text style={styles.label} nativeID="eventTypeLabel">
           {t('eventForm.type')}
         </Text>
@@ -255,7 +264,7 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
       </View>
 
       {/* Title and place */}
-      <View style={styles.field}>
+      <View style={styles.field} onLayout={(e) => (fieldY.current.title = e.nativeEvent.layout.y)}>
         <Text style={styles.label} nativeID="eventTitleLabel">
           {t('eventForm.name')}
         </Text>
@@ -320,6 +329,7 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
       </View>
 
       {/* Time, duration and drain */}
+      <View onLayout={(e) => (fieldY.current.past = e.nativeEvent.layout.y)} />
       <Stepper
         label={t('eventForm.time')}
         value={formatTime(startsAt)}
@@ -403,6 +413,9 @@ function EventForm({ types, existing }: { types: EventType[]; existing: PlannedE
       </View>
 
       {error === 'save' && <ErrorText text={t('eventForm.error.save')} />}
+      {(error === 'type' || error === 'title' || error === 'past') && (
+        <Text style={styles.summary}>{t('eventForm.error.summary', { message: t(`eventForm.error.${error}`) })}</Text>
+      )}
 
       <Pressable
         accessibilityRole="button"
@@ -532,6 +545,7 @@ const useStyles = makeLegacyStyles((colors, spacing) => ({
     padding: spacing.sm,
     borderRadius: 6,
   },
+  summary: { fontSize: 14, fontWeight: '600', color: colors.danger, textAlign: 'center' },
   saveButton: {
     minHeight: minTouchSize + 4,
     borderRadius: 10,
