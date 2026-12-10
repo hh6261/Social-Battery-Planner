@@ -226,7 +226,7 @@ export default function ConfirmStep() {
           value={moodText}
           muted={draft.moods.length === 0}
           hint={hint}
-          onPress={() => router.push('/checkin/mood')}
+          onPress={() => router.push({ pathname: '/checkin/mood', params: { from: 'confirm' } })}
         />
         <View style={styles.divider} />
         <SummaryRow
@@ -234,7 +234,7 @@ export default function ConfirmStep() {
           value={activityText}
           muted={!draft.activity.trim()}
           hint={hint}
-          onPress={() => router.push('/checkin/activity')}
+          onPress={() => router.push({ pathname: '/checkin/activity', params: { from: 'confirm' } })}
         />
         <View style={styles.divider} />
         <SummaryRow
@@ -242,7 +242,7 @@ export default function ConfirmStep() {
           value={noteText}
           muted={!draft.noteTitle.trim() && !draft.notes.trim()}
           hint={hint}
-          onPress={() => router.push('/checkin/notes')}
+          onPress={() => router.push({ pathname: '/checkin/notes', params: { from: 'confirm' } })}
         />
         <View style={styles.divider} />
         <View

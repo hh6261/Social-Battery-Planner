@@ -1,4 +1,4 @@
-import { router, useNavigation } from 'expo-router';
+import { type Href, router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { StackActions } from '@react-navigation/native';
 
 /**
@@ -21,5 +21,19 @@ export function useCheckInNav() {
         router.navigate('/tracker');
       }
     },
+  };
+}
+
+/**
+ * Where "Next" and "Skip" lead from a check-in step.
+ * Opened from the confirmation screen to change one answer (?from=confirm), the step goes straight
+ * back to that screen instead of walking through every later step again (finding H-05 / UT-4).
+ */
+export function useStepNext(nextPath: Href) {
+  const { from } = useLocalSearchParams<{ from?: string }>();
+  const fromConfirm = from === 'confirm';
+  return {
+    fromConfirm,
+    goNext: () => (fromConfirm ? router.back() : router.push(nextPath)),
   };
 }
